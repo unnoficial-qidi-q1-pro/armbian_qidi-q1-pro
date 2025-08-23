@@ -13,21 +13,6 @@ BOARD=$3
 BUILD_DESKTOP=$4
 ARCH=$(dpkg --print-architecture)
 
-USER="mks"
-PASS="mks"
-
-user_setup() {
-	local groups="netdev,audio,video,disk,tty,users,dialout,plugdev,input"
-	useradd -m -s /usr/bin/bash -G ${groups} $USER
-	echo "$USER:$PASS" | chpasswd
-	echo "root:$PASS" | chpasswd
-}
-
-expire_passwds() {
-	passwd --expire $USER
-	passwd --expire root
-}
-
 deb-get_setup() {
 	curl -sL https://raw.githubusercontent.com/wimpysworld/deb-get/main/deb-get | sudo -E bash -s install deb-get
 	cp -R /tmp/overlay/pkgs /etc/deb-get/99-local.d
@@ -51,29 +36,11 @@ misc_root_setup() {
 	systemctl mask serial-getty@ttyS2.service
 
 	# Disable ssh as root
-	sed -i "s/PermitRootLogin yes/PermitRootLogin no/g" /etc/ssh/sshd_config
-}
-
-openq1_setup_root() {
-	echo "$USER ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/$USER
-	su $USER -c "/tmp/customize-image.sh"
-	sed -i "s/ NOPASSWD://g" /etc/sudoers.d/$USER
-}
-
-openq1_setup_user() {
-	cd /home/$USER
-	git clone https://github.com/frap129/OpenQ1
-	cd OpenQ1
-	./scripts/install.sh
+	# sed -i "s/PermitRootLogin yes/PermitRootLogin no/g" /etc/ssh/sshd_config
 }
 
 if [[ "$(whoami)" == "root" ]]; then
-	user_setup
 	deb-get_setup
 	wifi_driver_setup
 	misc_root_setup
-	openq1_setup_root
-	#expire_passwds
-elif [[ "$(whoami)" == "$USER" ]]; then
-	openq1_setup_user
 fi
