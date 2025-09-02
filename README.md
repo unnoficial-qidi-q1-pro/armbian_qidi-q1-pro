@@ -1,36 +1,36 @@
 # Unofficial Armbian build for Makerbase [MKS PI](https://github.com/makerbase-mks/MKS-PI) and [MKS SKIPR](https://github.com/makerbase-mks/MKS-SKIPR) and few more boards
 
-TLTR: Unofficial support of Makerbase MKS PI and MKS SKIPR and other boards. Contains `mkspi` board declaration and related kernel and u-boot patches.  
-Please note, result Armbian image is not full replacement for mks distributed image. You have to do yourself all OS configuration and and Klipper components installation.  
+TLTR: Unofficial support of Makerbase MKS PI and MKS SKIPR and other boards. Contains `mkspi` board declaration and related kernel and u-boot patches.
+Please note, result Armbian image is not full replacement for mks distributed image. You have to do yourself all OS configuration and and Klipper components installation.
 
-**WIP, absolutely no guarantees, you do everything at your own risk.**  
+**WIP, absolutely no guarantees, you do everything at your own risk.**
 
 
 
 ## Bit of Liric
 
-The MKS-PI ads look good, especially considering the price and the display (e.g. the size fits the Ghost Flying Bear printer). However, the software and support from the manufacturer is terrible.   
+The MKS-PI ads look good, especially considering the price and the display (e.g. the size fits the Ghost Flying Bear printer). However, the software and support from the manufacturer is terrible.
 
-There is no source code (yeah, GPL license, of course), no answer to questions, etc. They provide preconfigured Armbian+Klipper, but the image contains random/outdated components and I have problems with WIFI adapters. And who knows what else is hidden in there.    
+There is no source code (yeah, GPL license, of course), no answer to questions, etc. They provide preconfigured Armbian+Klipper, but the image contains random/outdated components and I have problems with WIFI adapters. And who knows what else is hidden in there.
 
-So the idea was to build a normal Armbian image using the available information (provided patches, circuitry and information from the native image).   
+So the idea was to build a normal Armbian image using the available information (provided patches, circuitry and information from the native image).
 
 
 ## Goals
 
-Make Armbian build with `current` and `edge` kernels.     
+Make Armbian build with `current` and `edge` kernels.
 
 Please note:
 * Klipper, Fluid, and other related components are out of scope of this repo, please refer https://github.com/th33xitus/kiauh if you have interest in these topics.
-* original patches were taken from Makerbase repositoy https://github.com/makerbase-mks/armbian-build, this means you have to be mentally ready to see ~~this mess~~ "fast and dirty" approach. I do not have enought knowlage and time to orgonise this mess in right way. 
-If you know proper way how to orgonise these patches and right places in armbian sources for them, you are welcome to discussions or just open PRs.
+* original patches were taken from Makerbase repositoy https://github.com/makerbase-mks/armbian-build, this means you have to be mentally ready to see ~~this mess~~ "fast and dirty" approach. I do not have enought knowlage and time to orgonise this mess in right way.
+  If you know proper way how to orgonise these patches and right places in armbian sources for them, you are welcome to discussions or just open PRs.
 * I do not have access to full MKS PI set and cannot test all features. Main goal is to have worked following component:
-  * booting from micro SD
-  * MKSPI-TS35 TFT display (better with working touch screen :) )
-  * HDMI output
-  * USB ports, including USB 3 port
-  * ADXL345 (SPI bus)
-  * CAN bus for SKIPR board
+    * booting from micro SD
+    * MKSPI-TS35 TFT display (better with working touch screen :) )
+    * HDMI output
+    * USB ports, including USB 3 port
+    * ADXL345 (SPI bus)
+    * CAN bus for SKIPR board
 * If you are interested in any additional features, feel free to step into development? testing or support me by hardware.
 * ~~Currently I am focusing only on Ubuntu LTS builds (`current` and `edge` kernels). Feel free to open PRs if you would need non LTS Ubuntu or Debian images.~~ Currently Ubuntu LTS (tested) and Debian Bullseye (non tested) builds are supported.
 
@@ -60,36 +60,36 @@ TLTR: Do not forget about [klipper_mcu installation](https://www.klipper3d.org/R
 Full version:
 
 * Step 0: Ensure spidev device exists. e.g. `ls -al /dev/spi*` should show `/dev/spidev0.2` device file
-* Step 1: Install Klipper. E.g. 
-	```
-	cd ~
-	git clone https://github.com/th33xitus/kiauh.git
-	./kiauh/kiauh.sh
-	```
-	,  then 1, 1, 1 and so on.
+* Step 1: Install Klipper. E.g.
+  ```
+  cd ~
+  git clone https://github.com/th33xitus/kiauh.git
+  ./kiauh/kiauh.sh
+  ```
+  ,  then 1, 1, 1 and so on.
 * Step 2: Build and install `klipper_mcu` service
-	```
-	# Build and install klipper_mcu binary
-	cd ~/klipper/
-	
-	# In the menu, set "Microcontroller Architecture" to "Linux process," then save and exit.
-	make menuconfig
-	
-	# Preapre klipper-mcu service 
-	sudo ln -s $PWD/scripts/klipper-mcu.service /etc/systemd/system/
-	sudo systemctl daemon-reload
-	sudo systemctl enable klipper-mcu.service
+  ```
+  # Build and install klipper_mcu binary
+  cd ~/klipper/
 
-	# Stop klipper service and install klipper-mcu binary file
-	sudo service klipper stop
-	make flash
+  # In the menu, set "Microcontroller Architecture" to "Linux process," then save and exit.
+  make menuconfig
 
-	# Start klipper_mcu and klipper
-	sudo systemctl start klipper-mcu klipper-mcu
-	
-	# Ensure everything is up and running
-	sudo systemctl status klipper-mcu klipper
-	```
+  # Preapre klipper-mcu service
+  sudo ln -s $PWD/scripts/klipper-mcu.service /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable klipper-mcu.service
+
+  # Stop klipper service and install klipper-mcu binary file
+  sudo service klipper stop
+  make flash
+
+  # Start klipper_mcu and klipper
+  sudo systemctl start klipper-mcu klipper-mcu
+
+  # Ensure everything is up and running
+  sudo systemctl status klipper-mcu klipper
+  ```
 * Step 3: [Add adxl345 configuration to your `printer.cfg`](https://github.com/makerbase-mks/MKS-PI#adxl345-connection-and-configuration)
 
 
@@ -147,19 +147,19 @@ Steps to configure CAN bus:
 
 1. (For SKIPR board) hook MCU via USB cable ("USB to CAN bus bridge" is not supported for UART connection type).
 2. (For SKIPR board) [compile Klipper firmware](https://klipper.discourse.group/t/mks-skipr-can-bus/5377/16) and flash MCU. Please specify bitrate/speed which will be used for toolhead. USuallu 500 000 or 1 000 000.
-3. Configure `can0` interface on MKSPI: 
+3. Configure `can0` interface on MKSPI:
    ```
     cat <<-'EOF' | sudo tee -a /etc/network/interfaces.d/can0
 	allow-hotplug can0
 	iface can0 can static
 		bitrate 1000000                                       # Ensure it's the same as selected for MCU firmware.
 		# up ifconfig $IFACE txqueuelen 128                   # It will not work because no ifconfig installed by default...
-		up ip link set $IFACE txqueuelen 128                  # ... please use this version instead. 
+		up ip link set $IFACE txqueuelen 128                  # ... please use this version instead.
 		#up ip link set $IFACE txqueuelen 1024 restart-ms 200 # Bit more aggressive configuration
 
 	EOF
-   ```   
-4. Reboot. Yes, it's important! 
+   ```
+4. Reboot. Yes, it's important!
 5. Hook a toolhead board, find connected devices `~/klippy-env/bin/python ~/klipper/scripts/canbus_query.py can0` and follow [Klipper documentation -- USB to CAN bus bridge mode](https://www.klipper3d.org/CANBUS.html#usb-to-can-bus-bridge-mode) for the rest of configuration.
 
 
@@ -184,14 +184,14 @@ I would advice to read official documentation, however it's short version:
 2. Clone repo
 3. `cd armbian-mkspi`
 4. `./compile.sh` and follow instructions... Please do not forget about `BSPFREEZE=yes` build arg (or freezing kernel updates via `sudo armbian-config` right after the first login). A few ready to use commands:
-  * Ubuntu Jammy with current kernel:    `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=jammy    BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * Ubuntu Jammy with edge kernel:       `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=jammy    BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * Debian bullseye with current kernel: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=bullseye BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * Debian bullseye with edge kernel:    `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=bullseye BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * Debian bookworm with current kernel: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=bookworm BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * Debian bookworm with edge kernel:    `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=bookworm BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
-  * append `INSTALL_HEADERS=yes BUILD_KSRC=yes INSTALL_KSRC=yes` and `BSFREEZE=yes` flags if you will need kernel headers, e.g. to compile custom WiFi drivers
-  * if you need to modify the kernel sources: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=jammy BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img kernel-patch`
+* Ubuntu Jammy with current kernel:    `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=jammy    BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* Ubuntu Jammy with edge kernel:       `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=jammy    BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* Debian bullseye with current kernel: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=bullseye BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* Debian bullseye with edge kernel:    `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=bullseye BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* Debian bookworm with current kernel: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=bookworm BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* Debian bookworm with edge kernel:    `./compile.sh  BOARD=mkspi BRANCH=edge    RELEASE=bookworm BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img`
+* append `INSTALL_HEADERS=yes BUILD_KSRC=yes INSTALL_KSRC=yes` and `BSFREEZE=yes` flags if you will need kernel headers, e.g. to compile custom WiFi drivers
+* if you need to modify the kernel sources: `./compile.sh  BOARD=mkspi BRANCH=current RELEASE=jammy BSPFREEZE=yes BUILD_DESKTOP=no BUILD_MINIMAL=no KERNEL_CONFIGURE=no COMPRESS_OUTPUTIMAGE=sha,gpg,img kernel-patch`
 5. Wait a 20-180 minutes (depends of your hardware, mostly disk system) and check `output\images\` directory
 
 
@@ -222,14 +222,14 @@ In generally it's not clear what was changed, however looks like MKS guys were n
 1. Changes for `/arch/arm64/boot/dts/rockchip/rk3328-roc-cc.dts` ( redeclaring a few pins, disabling some features and declaring new ones. mostly for MKSPI-TS35 screen)
 2. HDMI interface change, seems just to declare mode with 5:3 aspect ration
 3. "Patch" for `fbtft/fb_ili9341` driver. Basically redefining screen resolution.
-4. patches for SPI support code. 
+4. patches for SPI support code.
 5. Changes to drm_edid (see `/drivers/gpu/drm/drm_edid.c` and `/drivers/gpu/drm/rockchip/inno_hdmi.c` files). However I have no idea what this about and how to apply this patches to new kernel sources.
 6. Kernel v4.4 config. However I am not sure how it's relevant to the current and edge branches.
 
 
 ## See Also
- - https://github.com/makerbase-mks/MKS-PI - MKS delivered image, official instructions and schematic. 
- - https://github.com/makerbase-mks/armbian-build - kind of sources (state of Dec.23 - random unworked crap)
+- https://github.com/makerbase-mks/MKS-PI - MKS delivered image, official instructions and schematic.
+- https://github.com/makerbase-mks/armbian-build - kind of sources (state of Dec.23 - random unworked crap)
 
 
 
@@ -446,13 +446,13 @@ Just apply and follow!
 ## Support
 
 For commercial or prioritized assistance:
- - Book an hour of [professional consultation](https://calendly.com/armbian/consultation)
- - Consider becoming a [project partner](https://forum.armbian.com/subscriptions/)
- - [Contact us](https://armbian.com/contact)!
+- Book an hour of [professional consultation](https://calendly.com/armbian/consultation)
+- Consider becoming a [project partner](https://forum.armbian.com/subscriptions/)
+- [Contact us](https://armbian.com/contact)!
 
 Free support:
 
- Find free support via [general project search engine](https://www.armbian.com/search), [documentation](https://docs.armbian.com), [community forums](https://forum.armbian.com/) or [IRC/Discord](https://docs.armbian.com/Community_IRC/). Remember that our awesome community members mainly provide this in a **best-effort** manner, so there are no guaranteed solutions.
+Find free support via [general project search engine](https://www.armbian.com/search), [documentation](https://docs.armbian.com), [community forums](https://forum.armbian.com/) or [IRC/Discord](https://docs.armbian.com/Community_IRC/). Remember that our awesome community members mainly provide this in a **best-effort** manner, so there are no guaranteed solutions.
 
 ## Contact
 
